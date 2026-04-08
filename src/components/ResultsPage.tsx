@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Home, Download, Scale, Flame, Activity, Brain, Target, Heart, Droplets, Ruler } from 'lucide-react';
+import { Home, Download, Scale, Flame, Activity, Brain, Target, Heart, Droplets, Ruler, AlertTriangle } from 'lucide-react';
 import type { HealthInputs, HealthResults } from '@/lib/calculations';
 import { ACTIVITY_LABELS, GOAL_LABELS } from '@/lib/calculations';
 
@@ -81,9 +81,16 @@ export default function ResultsPage({ inputs, results, onHome }: ResultsPageProp
         </div>
 
         {/* Health tip */}
-        <div className="glass-card-glow p-5 text-center animate-fade-up" style={delay(1)}>
-          <p className="text-foreground leading-relaxed">{results.healthTip}</p>
-        </div>
+        {results.isCritical ? (
+          <div className="border-2 border-danger bg-danger/10 rounded-2xl p-5 text-center animate-fade-up flex items-start gap-3" style={delay(1)}>
+            <AlertTriangle className="w-6 h-6 text-danger flex-shrink-0 mt-0.5" />
+            <p className="text-danger font-semibold leading-relaxed text-left">{results.healthTip}</p>
+          </div>
+        ) : (
+          <div className="glass-card-glow p-5 text-center animate-fade-up" style={delay(1)}>
+            <p className="text-foreground leading-relaxed">{results.healthTip}</p>
+          </div>
+        )}
 
         {/* Metrics grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

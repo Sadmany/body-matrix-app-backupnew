@@ -31,6 +31,7 @@ export interface HealthResults {
   whr?: number;
   whrRisk?: string;
   healthTip: string;
+  isCritical: boolean;
 }
 
 const ACTIVITY_MULTIPLIERS = {
@@ -116,8 +117,13 @@ export function calculateAll(inputs: HealthInputs): HealthResults {
     else whrRisk = 'High Risk';
   }
 
+  // Critical check
+  const isCritical = checkCritical(bmi, bmr, whr, weightKg, age, heightCm);
+
   // Health tip
-  const healthTip = generateHealthTip(bmiCategory, goal, activityLevel);
+  const healthTip = isCritical
+    ? "Your health results are outside the normal range. Some of your numbers indicate a serious health concern. Please consult a doctor or medical professional as soon as possible. Do not rely on this report alone."
+    : generateHealthTip(bmiCategory, goal, activityLevel);
 
   return {
     bmi: Math.round(bmi * 10) / 10,
@@ -142,7 +148,19 @@ export function calculateAll(inputs: HealthInputs): HealthResults {
     whr: whr ? Math.round(whr * 1000) / 1000 : undefined,
     whrRisk,
     healthTip,
+    isCritical,
   };
+}
+
+function checkCritical(bmi: number, bmr: number, whr: number | undefined, weightKg: number, age: number, heightCm: number): boolean {
+  if (bmi > 35 || bmi < 15) return true;
+  if (whr !== undefined && whr > 0.6) return true;
+  if (weightKg > 140 || weightKg < 30) return true;
+  if (heightCm < 120) return true;
+  if ((age < 10 || age > 80) && (weightKg > 120 || weightKg < 35)) return true;
+  // Extremely abnormal BMR
+  if (bmr < 500 || bmr > 4000) return true;
+  return false;
 }
 
 function generateHealthTip(bmiCategory: string, goal: string, activity: string): string {
